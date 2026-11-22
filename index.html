@@ -139,10 +139,172 @@
           </div>
           <span class="icon-label">Contacto</span>
         </div>
+        <div
+          class="desktop-icon"
+          onclick="openWindow('certificates')"
+          title="Ver Certificados"
+        >
+          <div
+            class="icon-bg"
+            style="
+              background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+              color: white;
+            "
+          >
+            <i class="fa-solid fa-certificate"></i>
+          </div>
+          <span class="icon-label">Certificados</span>
+        </div>
       </div>
 
       <!-- Windows Container -->
       <div id="windows-container">
+        <!-- Window: Certificates -->
+        <div
+          id="window-certificates"
+          class="os-window draggable"
+          style="
+            display: none;
+            top: 5%;
+            left: 5%;
+            width: 1040px;
+            max-width: 95vw;
+            height: 700px;
+            max-height: 90vh;
+          "
+        >
+          <div
+            class="window-header d-flex justify-content-between align-items-center px-3 py-2"
+          >
+            <div class="window-controls d-flex gap-2">
+              <div
+                class="control-btn close-btn"
+                onclick="closeWindow('certificates')"
+                title="Cerrar"
+              ></div>
+              <div
+                class="control-btn min-btn"
+                onclick="minimizeWindow('certificates')"
+                title="Minimizar"
+              ></div>
+              <div
+                class="control-btn max-btn"
+                onclick="toggleMaximize('certificates')"
+                title="Maximizar"
+              ></div>
+            </div>
+            <div class="window-title fw-bold">
+              <i class="fa-solid fa-certificate me-2 text-warning"></i
+              >Certificados
+            </div>
+            <div style="width: 50px"></div>
+          </div>
+          <div class="window-body p-0 certificates-layout">
+            <aside
+              class="certificates-list-panel p-3"
+              aria-label="Lista de certificados"
+            >
+              <h2 class="h6 text-white fw-bold mb-1">Mis certificados</h2>
+              <p class="small text-white-50 mb-3">
+                Selecciona un certificado para visualizarlo.
+              </p>
+              <div id="certificates-list" class="certificates-list"></div>
+            </aside>
+            <section class="certificate-viewer" aria-label="Vista previa">
+              <div
+                class="certificate-viewer-toolbar d-flex justify-content-between align-items-center gap-2 px-3 py-2"
+              >
+                <span
+                  id="certificate-viewer-title"
+                  class="small text-white text-truncate"
+                  >Selecciona un certificado</span
+                >
+                <a
+                  id="certificate-open-link"
+                  class="btn btn-sm btn-outline-light flex-shrink-0"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Abrir certificado en una pestaña nueva"
+                  >Abrir aparte <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i
+                ></a>
+              </div>
+              <div class="certificate-controls" aria-label="Controles del documento">
+                <button
+                  id="certificate-previous"
+                  class="certificate-control-btn"
+                  type="button"
+                  aria-label="Página anterior"
+                  title="Página anterior"
+                  disabled
+                >
+                  <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <span class="certificate-page-count">
+                  Página <span id="certificate-page-number">1</span> de
+                  <span id="certificate-page-total">1</span>
+                </span>
+                <button
+                  id="certificate-next"
+                  class="certificate-control-btn"
+                  type="button"
+                  aria-label="Página siguiente"
+                  title="Página siguiente"
+                  disabled
+                >
+                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <span class="certificate-control-divider"></span>
+                <button
+                  id="certificate-zoom-out"
+                  class="certificate-control-btn"
+                  type="button"
+                  aria-label="Alejar"
+                  title="Alejar"
+                  disabled
+                >
+                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                </button>
+                <span id="certificate-zoom-level" class="certificate-zoom-level"
+                  >100%</span
+                >
+                <button
+                  id="certificate-zoom-in"
+                  class="certificate-control-btn"
+                  type="button"
+                  aria-label="Acercar"
+                  title="Acercar"
+                  disabled
+                >
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+                <button
+                  id="certificate-zoom-fit"
+                  class="certificate-control-btn certificate-fit-btn"
+                  type="button"
+                  disabled
+                >
+                  Ajustar
+                </button>
+              </div>
+              <div id="certificate-page-container" class="certificate-page-container">
+                <canvas
+                  id="certificate-canvas"
+                  aria-label="Página del certificado"
+                  hidden
+                ></canvas>
+                <p
+                  id="certificate-status"
+                  class="certificate-status"
+                  role="status"
+                >
+                  Selecciona un certificado para visualizarlo.
+                </p>
+              </div>
+            </section>
+          </div>
+        </div>
+
         <!-- Window: Proyectos -->
         <div
           id="window-projects"
@@ -2045,6 +2207,14 @@
             <i class="fa-solid fa-envelope text-danger"></i>
           </div>
           <div
+            id="dock-certificates"
+            class="dock-item"
+            onclick="openWindow('certificates')"
+            data-tooltip="Certificados"
+          >
+            <i class="fa-solid fa-certificate text-warning"></i>
+          </div>
+          <div
             class="dock-separator bg-white opacity-25"
             style="width: 1px"
           ></div>
@@ -2062,6 +2232,8 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <!-- Custom JS -->
     <script src="js/main.js"></script>
   </body>

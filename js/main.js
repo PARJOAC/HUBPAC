@@ -5,10 +5,44 @@
 const FONDO_POR_DEFECTO =
   "img/fondos/7.jpg";
 
+const CERTIFICADOS = [
+  "Certificado - Administración de Sitios Web con WordPress.pdf",
+  "Certificado - Configuración de un servicio SSH en Linux.pdf",
+  "Certificado - Creación de Directorios Compartidos en Linux.pdf",
+  "Certificado - Curso de OpenShift.pdf",
+  "Certificado - Curso Online de Introducción a Cloud Computing.pdf",
+  "Certificado - Desarrollo de Aplicaciones Web con Node.js y Express.pdf",
+  "Certificado - Dominando ChatGPT con la API de OpenAI.pdf",
+  "Certificado - Fundamentos de Javascript.pdf",
+  "Certificado - Gestión de RedHat en un Entorno Cloud con AWS.pdf",
+  "Certificado - HTML5 y CSS3.pdf",
+  "Certificado - Interconexión de Redes TCP-IP mediante Linux GNU.pdf",
+  "Certificado - Introducción a la Virtualización.pdf",
+  "Certificado - Linux Desde Cero.pdf",
+  "Certificado - Patrones de Diseño con Javascript.pdf",
+  "Certificado - PowerShell Principiantes.pdf",
+  "Certificado - Python 3 desde cero.pdf",
+  "Certificado - Responsive Web Design.pdf",
+  "Certificado - Servidor Apache2.pdf",
+  "Certificado - WooCommerce Instalación y Configuración.pdf",
+  "Certificado - WordPress Construcción de Sitios Web.pdf",
+  "Certificado - WordPress Instalación y Configuración.pdf",
+];
+
+const PDFJS_VERSION = "3.11.174";
+let documentoCertificado = null;
+let tareaRenderCertificado = null;
+let tareaCargaCertificado = null;
+let idCargaCertificado = 0;
+let idRenderCertificado = 0;
+let paginaCertificado = 1;
+let zoomCertificado = 1;
+
 document.addEventListener("DOMContentLoaded", () => {
   // Inicializar reloj del sistema
   actualizarReloj();
   setInterval(actualizarReloj, 1000);
+  inicializarCertificados();
 
   // Cargar fondo de pantalla guardado (si existe y es válido)
   let fondoGuardado = localStorage.getItem("hubpac-wallpaper");
@@ -35,6 +69,224 @@ document.addEventListener("DOMContentLoaded", () => {
   // Habilitar arrastre de ventanas
   configurarVentanasArrastrables();
 });
+
+function inicializarCertificados() {
+  const lista = document.getElementById("certificates-list");
+  if (!lista) return;
+
+  const tituloVista = document.getElementById("certificate-viewer-title");
+  const enlaceAbrir = document.getElementById("certificate-open-link");
+  const estado = document.getElementById("certificate-status");
+  const botonesControl = document.querySelectorAll(
+    ".certificate-control-btn",
+  );
+
+  const seleccionarCertificado = (archivo, boton) => {
+    const url = encodeURI(`certificados/${archivo}`);
+    tituloVista.textContent = archivo
+      .replace(/^Certificado - /, "")
+      .replace(/\.pdf$/i, "");
+    enlaceAbrir.href = url;
+    cargarCertificado(url);
+
+    lista.querySelectorAll(".certificate-list-item").forEach((item) => {
+      item.classList.remove("active");
+      item.setAttribute("aria-pressed", "false");
+    });
+    boton.classList.add("active");
+    boton.setAttribute("aria-pressed", "true");
+  };
+
+  document
+    .getElementById("certificate-previous")
+    .addEventListener("click", () => {
+      if (paginaCertificado > 1) {
+        paginaCertificado -= 1;
+        renderizarPaginaCertificado();
+      }
+    });
+  document.getElementById("certificate-next").addEventListener("click", () => {
+    if (
+      documentoCertificado &&
+      paginaCertificado < documentoCertificado.numPages
+    ) {
+      paginaCertificado += 1;
+      renderizarPaginaCertificado();
+    }
+  });
+  document
+    .getElementById("certificate-zoom-out")
+    .addEventListener("click", () => {
+      zoomCertificado = Math.max(0.5, zoomCertificado - 0.1);
+      renderizarPaginaCertificado();
+    });
+  document
+    .getElementById("certificate-zoom-in")
+    .addEventListener("click", () => {
+      zoomCertificado = Math.min(2, zoomCertificado + 0.1);
+      renderizarPaginaCertificado();
+    });
+  document
+    .getElementById("certificate-zoom-fit")
+    .addEventListener("click", () => {
+      zoomCertificado = 1;
+      renderizarPaginaCertificado();
+    });
+  window.addEventListener("resize", renderizarPaginaCertificado);
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+  }
+
+  CERTIFICADOS.forEach((archivo) => {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "certificate-list-item";
+    boton.setAttribute("aria-pressed", "false");
+
+    const icono = document.createElement("i");
+    icono.className = "fa-solid fa-file-pdf text-danger";
+    icono.setAttribute("aria-hidden", "true");
+
+    const nombre = document.createElement("span");
+    nombre.textContent = archivo
+      .replace(/^Certificado - /, "")
+      .replace(/\.pdf$/i, "");
+
+    boton.append(icono, nombre);
+    boton.addEventListener("click", () =>
+      seleccionarCertificado(archivo, boton),
+    );
+    lista.appendChild(boton);
+  });
+
+  const primerCertificado = lista.querySelector(".certificate-list-item");
+  if (primerCertificado) {
+    seleccionarCertificado(CERTIFICADOS[0], primerCertificado);
+  }
+
+  function cargarCertificado(url) {
+    idCargaCertificado += 1;
+    const idCargaActual = idCargaCertificado;
+    if (tareaCargaCertificado) tareaCargaCertificado.destroy();
+    if (documentoCertificado) documentoCertificado.destroy();
+    tareaCargaCertificado = null;
+    documentoCertificado = null;
+    idRenderCertificado += 1;
+    if (tareaRenderCertificado) tareaRenderCertificado.cancel();
+    tareaRenderCertificado = null;
+    botonesControl.forEach((boton) => {
+      boton.disabled = true;
+    });
+    estado.textContent = "Cargando certificado…";
+    estado.hidden = false;
+    document.getElementById("certificate-canvas").hidden = true;
+
+    if (!window.pdfjsLib) {
+      const error = new Error("No se pudo cargar el visor PDF.");
+      console.error(error);
+      estado.textContent =
+        "No se pudo cargar el visor. Puedes abrir el certificado aparte.";
+      return;
+    }
+
+    const tareaCarga = window.pdfjsLib.getDocument(url);
+    tareaCargaCertificado = tareaCarga;
+    tareaCarga
+      .promise.then((documento) => {
+        if (idCargaActual !== idCargaCertificado) {
+          documento.destroy();
+          return;
+        }
+        tareaCargaCertificado = null;
+        documentoCertificado = documento;
+        paginaCertificado = 1;
+        zoomCertificado = 1;
+        estado.hidden = true;
+        document.getElementById("certificate-canvas").hidden = false;
+        renderizarPaginaCertificado();
+      })
+      .catch((error) => {
+        if (idCargaActual !== idCargaCertificado) return;
+        console.error("Error al cargar el certificado:", error);
+        estado.textContent =
+          "No se pudo visualizar este certificado. Puedes abrir el PDF aparte.";
+      });
+  }
+}
+
+async function renderizarPaginaCertificado() {
+  if (!documentoCertificado) return;
+
+  const idRenderActual = ++idRenderCertificado;
+  const documento = documentoCertificado;
+  const numeroPagina = paginaCertificado;
+  const zoom = zoomCertificado;
+  if (tareaRenderCertificado) tareaRenderCertificado.cancel();
+  tareaRenderCertificado = null;
+
+  const lienzo = document.getElementById("certificate-canvas");
+  const contenedor = document.getElementById("certificate-page-container");
+  const ancho = contenedor.clientWidth - 48;
+  const alto = contenedor.clientHeight - 48;
+  if (ancho <= 0 || alto <= 0) return;
+
+  try {
+    const pagina = await documento.getPage(numeroPagina);
+    if (idRenderActual !== idRenderCertificado) return;
+    const tamanoOriginal = pagina.getViewport({ scale: 1 });
+    const escalaAjustada = Math.min(
+      ancho / tamanoOriginal.width,
+      alto / tamanoOriginal.height,
+    );
+    const escala = escalaAjustada * zoom;
+    const viewport = pagina.getViewport({ scale: escala });
+    const escalaPantalla = window.devicePixelRatio || 1;
+    const contexto = lienzo.getContext("2d");
+
+    lienzo.width = Math.floor(viewport.width * escalaPantalla);
+    lienzo.height = Math.floor(viewport.height * escalaPantalla);
+    lienzo.style.width = `${Math.floor(viewport.width)}px`;
+    lienzo.style.height = `${Math.floor(viewport.height)}px`;
+
+    const tareaRender = pagina.render({
+      canvasContext: contexto,
+      viewport,
+      transform:
+        escalaPantalla === 1
+          ? null
+          : [escalaPantalla, 0, 0, escalaPantalla, 0, 0],
+    });
+    tareaRenderCertificado = tareaRender;
+    await tareaRender.promise;
+    if (idRenderActual !== idRenderCertificado) return;
+
+    document.getElementById("certificate-page-number").textContent =
+      String(numeroPagina);
+    document.getElementById("certificate-page-total").textContent =
+      String(documento.numPages);
+    document.getElementById("certificate-zoom-level").textContent =
+      `${Math.round(zoom * 100)}%`;
+    document.getElementById("certificate-previous").disabled =
+      numeroPagina <= 1;
+    document.getElementById("certificate-next").disabled =
+      numeroPagina >= documento.numPages;
+    document.getElementById("certificate-zoom-out").disabled =
+      zoom <= 0.5;
+    document.getElementById("certificate-zoom-in").disabled =
+      zoom >= 2;
+    document.getElementById("certificate-zoom-fit").disabled = false;
+  } catch (error) {
+    if (idRenderActual !== idRenderCertificado) return;
+    if (error.name !== "RenderingCancelledException") {
+      console.error("Error al dibujar el certificado:", error);
+      const estado = document.getElementById("certificate-status");
+      estado.textContent = "No se pudo dibujar la página del certificado.";
+      estado.hidden = false;
+      lienzo.hidden = true;
+    }
+  }
+}
 
 // ==========================================================================
 // Gestión de Capas y Profundidad (Z-Index)
@@ -72,6 +324,10 @@ function openWindow(appId) {
     // En pantallas móviles abrir directamente maximizada
     if (window.innerWidth <= 480) {
       ventana.classList.add("maximized");
+    }
+
+    if (appId === "certificates") {
+      requestAnimationFrame(renderizarPaginaCertificado);
     }
 
     // Reiniciar animación de apertura
