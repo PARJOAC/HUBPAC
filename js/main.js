@@ -2,8 +2,7 @@
 // Funcionalidad Principal de HUBPAC OS
 // ==========================================================================
 
-const FONDO_POR_DEFECTO =
-  "img/fondos/7.jpg";
+const FONDO_POR_DEFECTO = "img/fondos/7.jpg";
 
 const CERTIFICADOS = [
   "Certificado - Administración de Sitios Web con WordPress.pdf",
@@ -27,6 +26,8 @@ const CERTIFICADOS = [
   "Certificado - WooCommerce Instalación y Configuración.pdf",
   "Certificado - WordPress Construcción de Sitios Web.pdf",
   "Certificado - WordPress Instalación y Configuración.pdf",
+  "Certificado - PHP Fundamentos.pdf",
+  "Certificado - PHP Ampliando Conceptos.pdf",
 ];
 
 const PDFJS_VERSION = "3.11.174";
@@ -77,9 +78,7 @@ function inicializarCertificados() {
   const tituloVista = document.getElementById("certificate-viewer-title");
   const enlaceAbrir = document.getElementById("certificate-open-link");
   const estado = document.getElementById("certificate-status");
-  const botonesControl = document.querySelectorAll(
-    ".certificate-control-btn",
-  );
+  const botonesControl = document.querySelectorAll(".certificate-control-btn");
 
   const seleccionarCertificado = (archivo, boton) => {
     const url = encodeURI(`certificados/${archivo}`);
@@ -134,8 +133,7 @@ function inicializarCertificados() {
     });
   window.addEventListener("resize", renderizarPaginaCertificado);
   if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-      `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
   }
 
   CERTIFICADOS.forEach((archivo) => {
@@ -192,8 +190,8 @@ function inicializarCertificados() {
 
     const tareaCarga = window.pdfjsLib.getDocument(url);
     tareaCargaCertificado = tareaCarga;
-    tareaCarga
-      .promise.then((documento) => {
+    tareaCarga.promise
+      .then((documento) => {
         if (idCargaActual !== idCargaCertificado) {
           documento.destroy();
           return;
@@ -263,18 +261,17 @@ async function renderizarPaginaCertificado() {
 
     document.getElementById("certificate-page-number").textContent =
       String(numeroPagina);
-    document.getElementById("certificate-page-total").textContent =
-      String(documento.numPages);
+    document.getElementById("certificate-page-total").textContent = String(
+      documento.numPages,
+    );
     document.getElementById("certificate-zoom-level").textContent =
       `${Math.round(zoom * 100)}%`;
     document.getElementById("certificate-previous").disabled =
       numeroPagina <= 1;
     document.getElementById("certificate-next").disabled =
       numeroPagina >= documento.numPages;
-    document.getElementById("certificate-zoom-out").disabled =
-      zoom <= 0.5;
-    document.getElementById("certificate-zoom-in").disabled =
-      zoom >= 2;
+    document.getElementById("certificate-zoom-out").disabled = zoom <= 0.5;
+    document.getElementById("certificate-zoom-in").disabled = zoom >= 2;
     document.getElementById("certificate-zoom-fit").disabled = false;
   } catch (error) {
     if (idRenderActual !== idRenderCertificado) return;
